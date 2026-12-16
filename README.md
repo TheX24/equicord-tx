@@ -35,10 +35,11 @@ Change a plugin in the local Equicord checkout, then run `./sync.sh`. Upstream u
 `release` **must be the default branch**: the updater compares against it. Never push to it by hand. Setting up the repo again:
 
 ```bash
-gh repo create TheX24/equicord-tx --public --source . --push
+gh repo create TheX24/equicord-tx --public
+git remote add origin https://github.com/TheX24/equicord-tx
 git push origin release
 gh repo edit TheX24/equicord-tx --default-branch release
-gh workflow run release.yml
+git push -u origin main   # this push runs the first release
 ```
 
 GPL-3.0-or-later, same as Equicord.
