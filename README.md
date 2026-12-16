@@ -32,4 +32,13 @@ Don't use **Repair** or **Update** in the official installer: it puts stock Equi
 
 Change a plugin in the local Equicord checkout, then run `./sync.sh`. Upstream updates are picked up every 3 hours. If a build fails, the last good release stays up.
 
+`release` **must be the default branch**: the updater compares against it. Never push to it by hand. Setting up the repo again:
+
+```bash
+gh repo create TheX24/equicord-tx --public --source . --push
+git push origin release
+gh repo edit TheX24/equicord-tx --default-branch release
+gh workflow run release.yml
+```
+
 GPL-3.0-or-later, same as Equicord.

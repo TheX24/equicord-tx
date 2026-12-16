@@ -1,5 +1,6 @@
 # Swaps the stock Equicord for TX's build. Install Equicord with its official installer first.
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue" # the progress bar makes downloads crawl in PowerShell 5.1
 
 $asar = "$env:APPDATA\Equicord\equicord.asar"
 if (-not (Test-Path $asar)) {
