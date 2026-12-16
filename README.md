@@ -26,7 +26,7 @@ Both are on by default.
 
 Discord checks on launch and shows "Equicord has been updated!". Click Restart.
 
-Don't use **Repair** or **Update** in the official installer: it puts stock Equicord back and the updates from here stop. If that happens, run step 2 again.
+Don't press **Install**, **Repair** or **Update** in the official installer again: each one puts stock Equicord back and the updates from here stop. If that happens, run step 2 again. To check which one you're on, Equicord's Updater settings page should point at `TheX24/equicord-tx`.
 
 ## Maintaining
 
