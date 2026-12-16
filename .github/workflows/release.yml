@@ -1,0 +1,61 @@
+name: Release
+
+# `main` is where humans push. `release` (the default branch) is only pushed by this job,
+# after the new build is uploaded, so clients never see an update before its file exists.
+
+on:
+    push:
+        branches: [main]
+    schedule:
+        - cron: "17 */3 * * *"
+    workflow_dispatch:
+
+concurrency: release
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  ref: release
+                  fetch-depth: 0
+
+            - name: Pull in plugin changes and the newest Equicord
+              id: check
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git merge --no-edit origin/main
+                  upstream=$(git ls-remote https://github.com/Equicord/Equicord refs/heads/main | cut -f1)
+                  test -n "$upstream"
+                  echo "$upstream" > upstream.txt
+                  git add upstream.txt
+                  git diff --cached --quiet || git commit -m "Equicord ${upstream:0:9}"
+                  if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/release)" ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+                      echo "build=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - uses: actions/setup-node@v5
+              if: steps.check.outputs.build
+              with:
+                  node-version: 24
+
+            - name: Build
+              if: steps.check.outputs.build
+              run: |
+                  version=$(curl -fsS "https://raw.githubusercontent.com/Equicord/Equicord/$(cat upstream.txt)/package.json" | jq -r .packageManager)
+                  npm install -g "${version%%+*}"
+                  REPO="$GITHUB_REPOSITORY" ./build.sh
+
+            - name: Publish
+              if: steps.check.outputs.build
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release view latest >/dev/null 2>&1 || gh release create latest --title Latest --notes "Built automatically."
+                  gh release upload latest equicord/dist/desktop.asar --clobber
+                  git push origin release
