@@ -22,6 +22,9 @@ done
 # The built-in updater compares this hash against this repo and downloads our releases.
 hash=$(git rev-parse HEAD)
 cd equicord
+# Upstream sometimes bumps packageManager without refreshing the lockfile, which fails a frozen
+# install. Ignore that pin; the dependencies stay frozen.
+export pnpm_config_pm_on_fail=ignore
 pnpm install --frozen-lockfile
 EQUICORD_REMOTE="$REPO" EQUICORD_HASH="$hash" \
     node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --standalone
